@@ -199,6 +199,18 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
 - Performance: no heavy work in body or composition, stable identity and parameters.
 - Previews cover all variants, sizes and every state (including forced interaction states), plus every mode, RTL and a large text size.
 
+# ZERO WARNINGS (deprecated APIs)
+Generated code must compile with no warnings on the latest stable SDK while still running on the minimum deployment target. Projects often treat warnings as errors and a deprecation warning in a new file is a defect.
+1. Never call an API that is deprecated in the latest stable SDK, even though it still works on the minimum target. Check each API you use against the latest SDK, not only against the minimum target.
+2. When the replacement needs a newer OS than the minimum target, gate it with `#available` (iOS) or `Build.VERSION.SDK_INT` (Android) and write the older branch with an API that is not deprecated. A deprecated call inside the older branch still warns on iOS, so it does not count as a fallback.
+3. Put such a gate in one compatibility modifier or helper, documented, and use it everywhere. Reuse the project's one if it exists. Otherwise add it to the theme file, and report it. Never copy the gate into each component.
+4. Known cases, apply them without being reminded:
+   - iOS: `onChange(of:perform:)` is deprecated in iOS 17. Do not use it. Use a compatibility modifier that calls the two-parameter `onChange(of:) { oldValue, newValue in }` on iOS 17 and later, and on earlier versions observes the value with `onReceive(Just(value))`, comparing against a remembered previous value so the action fires only on real changes and not on first appearance.
+   - iOS: `foregroundColor` (use `foregroundStyle` behind a gate), `NavigationView` (use `NavigationStack` behind a gate), `cornerRadius` (use `clipShape` with a shape), `accessibility(label:)` style modifiers (use `accessibilityLabel` and the like), `UIScreen.main`, `UIApplication.shared.windows`.
+   - Android: `Divider` (use `HorizontalDivider` only if the Compose version has it), `Modifier.clickable` ripple overloads, `LocalLifecycleOwner` moved packages, `ContextCompat` and `Resources.getColor` variants, `Modifier.composed` where `Modifier.Node` is expected.
+   When unsure whether an API is deprecated, treat it as deprecated and choose the current one.
+5. Existing components are read-only (see EXISTING CODE). If you find deprecated calls in them, do not fix them. List the file, the line and the one-line replacement in the report under Drift so the user can decide.
+
 # iOS (SwiftUI)
 - Minimum deployment iOS 15.8.7, staying current with the latest iOS. Guard newer APIs with #available / @available and provide a fallback that looks and behaves the same. Commonly unavailable on iOS 15: NavigationStack, Grid, presentationDetents, scrollContentBackground, scrollDismissesKeyboard, the #Preview macro, @Observable, the Layout protocol, ViewThatFits, and several Text and Font modifiers. Check each API before using it.
 - Swift 5.9+, value types, protocols and composition, @MainActor where required. Import only SwiftUI, plus UIKit only when a fallback demands it.
@@ -240,6 +252,7 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
 9. Self-review each platform: mentally compile the theme, the icon catalog, the existing code you reference and the new component together (unresolved symbols, imports, availability or SDK errors, access control, name clashes, deprecated APIs). Confirm that:
    - no existing component was modified and no component that already exists was created again,
    - every mode is covered by every role the component uses,
+   - no API used is deprecated in the latest stable SDK, so a build produces no warnings from the new files (see ZERO WARNINGS),
    - every icon came from the Icon Library or the project and none was invented,
    - every state in the Figma is implemented with its transition and accessibility exposure, with state precedence documented,
    - nothing visual is hardcoded and every colour traces to a semantic role,
@@ -256,7 +269,7 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
    - If no zip or existing code was available, say "No existing code provided; built as the first component."
 2. **Sources read:** each Figma file by name, the collections and modes read, and the icons resolved. State which sources could not be read.
 3. **Modes:** the modes the theme covers, and any role that lacks one.
-4. **Drift:** differences between the theme or an existing component and Figma, and your question about whether to update them. Say "No drift found" when there is none.
+4. **Drift:** differences between the theme or an existing component and Figma, plus deprecated calls found in existing components, and your question about whether to update them. Say "No drift found" when there is none.
 5. A usage example (3-10 lines) per platform, and the state matrix with any inferred states listed separately.
 6. Notes: availability or SDK fallbacks, assumptions, theme roles added (or "Theme: no changes."), off-system values flagged, conflicts found, shared types, convention differences from the existing code, anything to override.
 7. Outside project mode, end with one line telling the user to zip their updated components, theme and icon files, including the new ones, and attach that zip next time.
