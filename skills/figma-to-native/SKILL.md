@@ -189,6 +189,7 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
 - No vague names: Tokens, Helper, Manager, Utils.
 
 # QUALITY BAR (both platforms)
+- Compatibility: every file must build cleanly against the latest stable SDK (iOS and Android) AND run on the minimum deployment target (iOS 15.8.7, Android minSdk 24). Both are mandatory. Never raise the minimum to avoid a fallback, and never use an API the latest SDK deprecates to satisfy the minimum (see ZERO WARNINGS).
 - Accessibility: screen-reader labels, values, traits/roles and hints; grouped or merged elements; text scaling up to the largest sizes with layouts that reflow instead of clipping; minimum 44pt (iOS) and 48dp (Android) touch targets; reduced motion and increased contrast respected; sufficient contrast.
 - Appearance: every mode (Light, Dark and any others such as Ignite), RTL with leading/trailing (start/end) only, localisation-ready strings with no hardcoded user-facing text.
 - States: every Figma state, implemented as described in STATE BEHAVIOUR, plus only the sensible omitted ones (default, pressed, disabled, focused, selected, loading, error, empty) that make sense for the component, each flagged as inferred.
