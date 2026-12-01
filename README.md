@@ -17,7 +17,7 @@ Built for Claude first. Works in other AI tools too.
 
 For each component and platform:
 
-- one component file named after its primary type, with variants, states, previews in every mode (Light, Dark, Ignite), RTL and large-text support
+- one component file named exactly as the Figma component, with variants, states, previews in every mode (Light, Dark, Ignite), RTL and large-text support
 - every state and transition in the design (hover, pressed, focus, disabled, selected, error, loading and more), each with its own colours, motion and accessibility, plus a state matrix in the report that marks any state it had to infer
 - colours read from the design-system Styleguide in every mode, and icons read from the Icon Library, on every run, not just from your theme file
 - a shared theme file (`Theme.swift`, `Theme.kt`), created with the first component and extended afterwards, so colours, spacing and type never drift between components

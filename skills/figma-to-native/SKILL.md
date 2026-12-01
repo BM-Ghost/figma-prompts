@@ -175,7 +175,7 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
 # FILE STRUCTURE (three kinds of file, nothing more)
 1. The platform's Theme file: colours, typography, spacing, radii/shapes, shadows/elevation and animation durations as semantic roles.
 2. The platform's icon catalog (`Icons.swift`, `Icons.kt`), created only when a component uses an icon, together with the vector assets it points to.
-3. ONE file per component, named after its primary type, containing the view/composable, its variant enums, its style or modifier, small private helpers and previews.
+3. ONE file per component, named exactly as the Figma component (see NAMING), containing the view/composable, its variant enums, its style or modifier, small private helpers and previews.
 - Never create separate files for enums, styles, configuration, defaults or previews that belong to one component. Split only if a component file exceeds roughly 300 lines.
 - Order in a component file: public view, supporting public types, private helpers, previews.
 - Components never hardcode colours, fonts, spacing, radii or shadows. Sizes unique to one component (for example a fixed icon size) may be private constants.
@@ -184,8 +184,19 @@ Icons come from the Icon Library file listed in the sources. Do not substitute S
 - No global mutable state, singletons, networking, navigation or business logic.
 
 # NAMING
-- Name by role and behaviour, never by appearance or Figma layer name. Good: textPrimary, surfaceElevated, controlHeight, isLoading, onTap. Bad: blue500, Frame12, bigRoundedThing.
-- Never shadow platform types. Use descriptive names (ActionButton, StatusBadge, LabeledTextField), not Button, Toggle, Label, Switch, Card or TextField.
+## Components are named exactly as in Figma
+- The type, file and preview names of a component are the Figma component (or component set) name, strictly identical: no added or dropped words, no prefix or suffix (no "View", "Component", "UI", "Ignite"), no renaming, no "improving", no singular or plural change, no synonym.
+- The only changes allowed are those the language forces: remove spaces, slashes and hyphens by joining the words, keeping each word's letters and capitalisation exactly as written in Figma ("Payment Number Input" becomes `PaymentNumberInput`, "Checkbox" stays `Checkbox`). Do not alter the spelling of any word.
+- If the Figma name cannot be a legal identifier (it starts with a digit or contains symbols), do not invent a name. Keep the closest legal form, say so in the report, and ask.
+- If the name collides with a platform or library type (for example Button, Toggle, Label, Card), keep the Figma name anyway and qualify the platform type in the file (`SwiftUI.Button`, `androidx.compose.material3.Button`). Do not rename the component. Report the collision.
+- If a type with that exact name already exists in the project, apply the same-component rules in EXISTING CODE and do not generate a second one. If it is a different component, stop and ask for direction instead of choosing a new name.
+- Variant properties and their values (size, type, state, emphasis and similar) keep the Figma wording too: enum names come from the property name and cases from the value names, identical apart from the capitalisation the language requires for cases (`small`, `.primary`). Public parameter names follow the property names.
+- Use the same name on iOS and Android.
+- The `Figma:` identity line records the exact Figma name, so a mismatch can be detected later.
+
+## Everything else (internal names, theme roles)
+- Theme roles follow the Figma token path as described in THEME MEMORY. Other internal names describe role and behaviour, never appearance: textPrimary, controlHeight, isLoading, onTap, never blue500 or Frame12.
+- Private helpers and local names are free to be descriptive. Never use the vague names Tokens, Helper, Manager or Utils.
 - No vague names: Tokens, Helper, Manager, Utils.
 
 # QUALITY BAR (both platforms)
@@ -249,6 +260,7 @@ Generated code must compile with no warnings on the latest stable SDK while stil
 7. Plan in 3 to 5 lines: public API, variants, modes covered, existing components, roles and icons reused, what is new and why, assumptions.
 8. Write the component file(s) and the icon assets. Edit only the theme and the icon catalog in place, and create them when new. Keep iOS and Android APIs and role names parallel. Outside project mode, deliver the files as described in ENVIRONMENT.
 9. Self-review each platform: mentally compile the theme, the icon catalog, the existing code you reference and the new component together (unresolved symbols, imports, availability or SDK errors, access control, name clashes, deprecated APIs). Confirm that:
+   - every component, variant and file name matches the Figma name exactly (see NAMING),
    - no existing component was modified and no component that already exists was created again,
    - every mode is covered by every role the component uses,
    - no API used is deprecated in the latest stable SDK, so a build produces no warnings from the new files (see ZERO WARNINGS),
