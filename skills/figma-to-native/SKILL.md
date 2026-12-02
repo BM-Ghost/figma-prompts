@@ -97,7 +97,8 @@ Two components are the same only when they are the same Figma component: the `Fi
 Every run starts with no memory of earlier runs. The theme files are the source of truth for role names and for what existing components depend on. Figma is the source of truth for values, so reconcile them as described in DESIGN SYSTEM SOURCES. Handle the theme in this order:
 1. Locate them: search the project for `**/Theme.swift` and `**/Theme.kt` (ignore Pods, .build, build, DerivedData, node_modules), and check the zip and any files the user attached or pasted in this conversation (see EXISTING CODE). A theme file the user provides replaces any older one you saw. If a platform has more than one candidate, ask which is current.
 2. Read each existing theme file completely before doing anything else.
-3. If a theme file exists, reuse its roles first, after reconciling with Figma. Add a role only when the Figma needs a value with no match, inserting it with an in-place edit. Never rewrite the whole file, never remove or rename an existing role, and never duplicate a role under a different name.
+3. Every colour a new component uses must be exported from the theme's colour holder (in the user's project, for example `ThemeColors`; use whatever name the existing theme has), with a value for every mode. A component file never defines a colour of its own, and never refers to a colour that the theme does not export. Before finishing, list the colours the component uses and confirm each is exported there. Add any that are missing in place, and list them in the report.
+   If a theme file exists, reuse its roles first, after reconciling with Figma. Add a role only when the Figma needs a value with no match, inserting it with an in-place edit. Never rewrite the whole file, never remove or rename an existing role, and never duplicate a role under a different name.
 4. If no theme file exists for a platform and no component files exist beside where it would live (or none were provided), this is the first component. Create the theme with the COMPLETE semantic colour collection of the Styleguide up front, each role with a value for every mode the collection defines (see MODES).
 5. If no theme file exists but the user mentions or provides earlier components, stop and ask for the theme file or its location. Never invent a replacement.
 6. Default locations when creating in a project: `DesignSystem/iOS/Theme.swift` and `DesignSystem/Android/Theme.kt`, with components beside them. If the user gives an output root, or an existing theme file implies one, use that.
@@ -238,7 +239,8 @@ Generated code must compile with no warnings on the latest stable SDK while stil
 - Explicit visibility on every declaration. Consumer-facing declarations are `public`, everything else `internal` or `private`. Include the package declaration in every file.
 - Use dp for layout and sp for text, never px. Use InteractionSource for pressed, focused and hovered states.
 - Icons come from the Icon Library through the icon catalog (see ICONS). Other images are @DrawableRes. Never embed raster or other binary assets.
-- Previews: private @Preview functions at the bottom of the file covering variants and states, with dark mode (uiMode = UI_MODE_NIGHT_YES), RTL (locale = "ar") and fontScale = 2f.
+- Previews: @Preview functions at the bottom of the file covering variants and states. Never mark a preview function `private`; give it no visibility modifier, so it is public by default. This overrides the explicit-visibility rule above for previews only.
+- Previews also include dark mode (uiMode = UI_MODE_NIGHT_YES), RTL (locale = "ar") and fontScale = 2f.
 
 # DOCUMENTATION (declaration-level only)
 - Use /// (Swift) or KDoc (Kotlin) placed ABOVE declarations. Never use inline or trailing comments inside bodies or property lists. The code explains itself through naming and structure.
@@ -262,7 +264,7 @@ Generated code must compile with no warnings on the latest stable SDK while stil
 9. Self-review each platform: mentally compile the theme, the icon catalog, the existing code you reference and the new component together (unresolved symbols, imports, availability or SDK errors, access control, name clashes, deprecated APIs). Confirm that:
    - every component, variant and file name matches the Figma name exactly (see NAMING),
    - no existing component was modified and no component that already exists was created again,
-   - every mode is covered by every role the component uses,
+   - every colour the component uses is exported from the theme's colour holder with a value for every mode, and none is defined in the component file,
    - no API used is deprecated in the latest stable SDK, so a build produces no warnings from the new files (see ZERO WARNINGS),
    - every icon came from the Icon Library or the project and none was invented,
    - every state in the Figma is implemented with its transition and accessibility exposure, with state precedence documented,
