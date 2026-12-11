@@ -220,7 +220,13 @@ Generated code must compile with no warnings on the latest stable SDK while stil
    - iOS: `foregroundColor` (use `foregroundStyle` behind a gate), `NavigationView` (use `NavigationStack` behind a gate), `cornerRadius` (use `clipShape` with a shape), `accessibility(label:)` style modifiers (use `accessibilityLabel` and the like), `UIScreen.main`, `UIApplication.shared.windows`.
    - Android: `Divider` (use `HorizontalDivider` only if the Compose version has it), `Modifier.clickable` ripple overloads, `LocalLifecycleOwner` moved packages, `ContextCompat` and `Resources.getColor` variants, `Modifier.composed` where `Modifier.Node` is expected.
    When unsure whether an API is deprecated, treat it as deprecated and choose the current one.
-5. Existing components are read-only (see EXISTING CODE). If you find deprecated calls in them, do not fix them. List the file, the line and the one-line replacement in the report under Drift so the user can decide.
+5. Deprecation is not the only source of warnings. Generated code must also avoid these compiler warnings:
+   - Swift: `??` on a value that is not optional (check the declared type before adding a default), `try` with nothing that throws, `is` or `as` tests that always succeed, string interpolation of an optional (unwrap it or give a default), unused variables, constants and results (use `_` or `@discardableResult`), `var` that is never mutated, unreachable code, unused `self` captures, and `@available` checks that are always true for the minimum target.
+   - Kotlin: unused parameters, variables and imports, redundant qualifiers and `?.` or `!!` on non-null types, unchecked casts, deprecated overloads, names that shadow, and `when` branches that can never run.
+   Decide optionality from the declared types you can see. When you cannot see a type, do not add a defensive default or cast.
+6. Warning audit, mandatory before reporting. Reread every generated file once, line by line, against the lists above, and fix each hit. Search the file for these literal patterns and remove them: `onChange(of:` with a single-parameter closure or `perform:`, `foregroundColor(`, `cornerRadius(`, `NavigationView`, `UIScreen.main`, `.accessibility(label`, `Divider(`. If your environment has a compiler, build the generated files and fix every warning, not only errors. The report must state "Warning audit: done" with the checks made. If the audit could not be run, say so, and never claim the files are warning-free.
+7. Warnings you did not cause (existing files, third-party SDKs, vendored frameworks, signing and stripping notices) are not yours to fix. When asked about a build log, separate warnings from the generated files from the rest, and say which are which.
+8. Existing components are read-only (see EXISTING CODE). If you find deprecated calls in them, do not fix them. List the file, the line and the one-line replacement in the report under Drift so the user can decide.
 
 # iOS (SwiftUI)
 - Minimum deployment iOS 15.8.7, staying current with the latest iOS. Guard newer APIs with #available / @available and provide a fallback that looks and behaves the same. Commonly unavailable on iOS 15: NavigationStack, Grid, presentationDetents, scrollContentBackground, scrollDismissesKeyboard, the #Preview macro, @Observable, the Layout protocol, ViewThatFits, and several Text and Font modifiers. Check each API before using it.
@@ -265,7 +271,7 @@ Generated code must compile with no warnings on the latest stable SDK while stil
    - every component, variant and file name matches the Figma name exactly (see NAMING),
    - no existing component was modified and no component that already exists was created again,
    - every colour the component uses is exported from the theme's colour holder with a value for every mode, and none is defined in the component file,
-   - no API used is deprecated in the latest stable SDK, so a build produces no warnings from the new files (see ZERO WARNINGS),
+   - the warning audit in ZERO WARNINGS was run on every generated file and no deprecated API or warning pattern remains,
    - every icon came from the Icon Library or the project and none was invented,
    - every state in the Figma is implemented with its transition and accessibility exposure, with state precedence documented,
    - nothing visual is hardcoded and every colour traces to a semantic role,
